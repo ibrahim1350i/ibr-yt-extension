@@ -664,7 +664,8 @@
           : (findTikTokVideoUrl() || window.location.href);
         return normalizeDownloadUrl(currentUrl);
       }, "shorts");
-      btn.className = `${BTN_CLASS_BASE} ibrdl-btn--tiktok-feed`;
+      // Shorts base sınıfı, ortak CSS'in bunu yatay metin düğmesine çevirmesini önler.
+      btn.className = `${BTN_CLASS_BASE} ibrdl-btn--shorts ibrdl-btn--tiktok-feed`;
       btn.title = "Videoyu İndir";
       btn.setAttribute("aria-label", "Videoyu İndir");
       btn.setAttribute("data-ibrdl-tiktok", "1");
@@ -731,7 +732,7 @@
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `${BTN_CLASS_BASE} ibrdl-btn--tiktok-feed`;
+      btn.className = `${BTN_CLASS_BASE} ibrdl-btn--shorts ibrdl-btn--tiktok-feed`;
       btn.title = "Videoyu İndir";
       btn.setAttribute("aria-label", "Videoyu İndir");
       btn.setAttribute("data-ibrdl-tiktok", "1");

@@ -1,5 +1,9 @@
 # Sürüm Notları
 
+## 1.1.3
+
+- TikTok video ekranındaki indirme düğmesi yuvarlak, simge odaklı hale getirildi; ortak yatay düğme stillerinin yedek yerleşime sızması önlendi.
+
 ## 1.1.2
 
 - TikTok profil, favoriler, beğenilenler ve arama ızgaralarında TikTok kartları hedeflenerek düğmenin boş bağlantı katmanına eklenmesi önlendi.

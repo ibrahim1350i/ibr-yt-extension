@@ -271,13 +271,18 @@
 
 /* TikTok Dikey Feed Butonu (Fotoğraf 1 ile birebir: avatarın üstünde tek yuvarlak buton) */
 .ibrdl-btn--tiktok-feed {
-  width: 48px !important;
-  height: 48px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
   border-radius: 50% !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
+  gap: 0 !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
   background: rgba(255, 255, 255, 0.12) !important;
   color: #fff !important;
   border: none !important;
@@ -286,7 +291,7 @@
   transition: background 0.15s ease, transform 0.15s ease !important;
   outline: none !important;
   cursor: pointer !important;
-  margin-bottom: 14px !important;
+  margin: 10px 0 !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
   z-index: 10 !important;
@@ -298,8 +303,8 @@
 }
 
 .ibrdl-btn--tiktok-feed .ibrdl-icon {
-  width: 24px !important;
-  height: 24px !important;
+  width: 20px !important;
+  height: 20px !important;
   stroke: #ffffff !important;
 }
 
