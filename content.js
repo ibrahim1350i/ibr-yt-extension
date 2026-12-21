@@ -313,9 +313,56 @@
   function scanTikTokThumbnails() {
     if (!window.location.href.includes("tiktok.com")) return;
 
+    const addThumbnailButton = (container, link) => {
+      if (!container || container.querySelector("[data-ibrdl-tiktok-thumb]")) return;
+
+      const rect = container.getBoundingClientRect();
+      if (rect.width < 70 || rect.height < 70) return;
+
+      const style = getComputedStyle(container);
+      if (style.position === "static") container.style.position = "relative";
+
+      const getPostUrl = () => {
+        const currentLink = container.querySelector('a[href*="/video/"], a[href*="/photo/"]') || link;
+        return currentLink ? absUrl(currentLink.getAttribute("href")) : null;
+      };
+      if (!getPostUrl()) return;
+
+      const btn = buildButton(getPostUrl, "thumb");
+      btn.className = `${BTN_CLASS_BASE} ibrdl-btn--tiktok-thumb`;
+      btn.title = "İndir";
+      btn.setAttribute("aria-label", "İndir");
+      btn.setAttribute("data-ibrdl-tiktok-thumb", "1");
+      container.appendChild(btn);
+    };
+
+    // TikTok videoları farklı ızgaralarda farklı test id'leri kullanıyor:
+    // profil, favoriler, beğenilenler, arama ve challenge listeleri.
+    // Bazı görünümlerde data-e2e öğesi yalnızca görsel katmanı; kart kapsayıcısı
+    // bir üst elemanda ve /video/ bağlantısı boş bir overlay olarak duruyor.
+    const tileMarkers = document.querySelectorAll(
+      '[data-e2e="user-post-item"], [data-e2e="favorites-item"], [data-e2e="user-liked-item"], [data-e2e="search_top-item"], [data-e2e="search-common-item"], [data-e2e="challenge-item"]'
+    );
+    const processedTiles = new Set();
+    for (const marker of tileMarkers) {
+      const itemLink = marker.matches('a[href*="/video/"], a[href*="/photo/"]')
+        ? marker
+        : marker.querySelector('a[href*="/video/"], a[href*="/photo/"]');
+      const parent = marker.parentElement;
+      const parentLink = parent?.querySelector('a[href*="/video/"], a[href*="/photo/"]');
+      const tile = itemLink ? marker : parentLink ? parent : marker;
+      const link = itemLink || parentLink;
+      if (link && !processedTiles.has(tile)) {
+        processedTiles.add(tile);
+        addThumbnailButton(tile, link);
+      }
+    }
+
     // Sadece /video/ linki barındıran kartları bul
     const links = document.querySelectorAll('a[href*="/video/"]');
     for (const a of links) {
+      // TikTok'un test id'li kartları yukarıda kapsayıcıdan işlendi.
+      if (a.closest('[data-e2e="user-post-item"], [data-e2e="favorites-item"], [data-e2e="user-liked-item"], [data-e2e="search_top-item"], [data-e2e="search-common-item"], [data-e2e="challenge-item"]')) continue;
       if (a.querySelector(`.${BTN_CLASS_BASE}`)) continue;
       // Sol kenar çubuğu, üst bar veya gezinme menülerindeyse kesinlikle atla
       if (a.closest("header, nav, aside, [role='navigation'], #app-header, [class*='sidebar'], [class*='SideNav']")) continue;
@@ -328,23 +375,7 @@
                        });
       if (!hasMedia) continue;
 
-      const rect = a.getBoundingClientRect();
-      // Çok küçük öğeleri atla (avatar vb.)
-      if (rect.width < 70 || rect.height < 70) continue;
-
-      const style = getComputedStyle(a);
-      if (style.position === "static") {
-        a.style.position = "relative";
-      }
-
-      const postUrl = absUrl(a.getAttribute("href"));
-      if (!postUrl) continue;
-
-      const btn = buildButton(() => postUrl, "thumb");
-      btn.className = `${BTN_CLASS_BASE} ibrdl-btn--tiktok-thumb`;
-      btn.title = "İndir";
-      btn.setAttribute("aria-label", "İndir");
-      a.appendChild(btn);
+      addThumbnailButton(a, a);
     }
   }
 
@@ -593,6 +624,7 @@
   // ===== TIKTOK PAGE =====
   function addTikTokButton() {
     if (!window.location.href.includes("tiktok.com")) return;
+    const isProfileGridPage = /^\/@[^/]+\/?$/.test(window.location.pathname);
 
     // A) DİKEY FEED BARI (Fotoğraf 1: Avatarın üstünde, dikey aksiyon barının en tepesinde)
     const allSvgs = document.querySelectorAll("svg");
@@ -617,7 +649,7 @@
           if (rect.top < 65) break;
 
           // 1) Dikey aksiyon barı (Fotoğraf 1): dar, yüksek, ekranın sağ kısmında
-          if (style.flexDirection === "column" && rect.width >= 30 && rect.width <= 100 && rect.height >= 180) {
+          if (!isProfileGridPage && style.flexDirection === "column" && rect.width >= 30 && rect.width <= 100 && rect.height >= 180) {
             if (el.querySelectorAll("button, [role='button']").length >= 2 || el.querySelectorAll("svg").length >= 2) {
               feedBars.add(el);
               break;

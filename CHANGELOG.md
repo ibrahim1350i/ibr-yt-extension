@@ -1,5 +1,10 @@
 # Sürüm Notları
 
+## 1.1.2
+
+- TikTok profil, favoriler, beğenilenler ve arama ızgaralarında TikTok kartları hedeflenerek düğmenin boş bağlantı katmanına eklenmesi önlendi.
+- Profil ızgarasında dikey akış düğmesi araması kapatıldı; küçük resim düğmesindeki bulanık arka plan efekti kaldırıldı.
+
 ## 1.1.1
 
 - Instagram sayfalarında indirme düğmesinin görünmesini engelleyen eksik işlev geri eklendi.

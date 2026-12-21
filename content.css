@@ -320,8 +320,8 @@
 
   background: rgba(0, 0, 0, 0.55) !important;
   border: 1px solid rgba(255, 255, 255, 0.25) !important;
-  backdrop-filter: blur(4px) !important;
-  -webkit-backdrop-filter: blur(4px) !important;
+  /* TikTok kartlarında thumbnail çoğu zaman video compositing layer'ıdır.
+     Butonun üstündeki backdrop-filter bu layer'ı Chromium'da siyaha düşürebiliyor. */
   color: #fff !important;
   opacity: 0.85 !important;
   transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease !important;
