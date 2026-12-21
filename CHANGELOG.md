@@ -3,6 +3,7 @@
 ## 1.1.2
 
 - TikTok profil, favoriler, beğenilenler ve arama ızgaralarında TikTok kartları hedeflenerek düğmenin boş bağlantı katmanına eklenmesi önlendi.
+- Video ekranında TikTok'un beğeni kontrolü bulunup İndir düğmesi hemen üstüne yerleştiriliyor.
 - Profil ızgarasında dikey akış düğmesi araması kapatıldı; küçük resim düğmesindeki bulanık arka plan efekti kaldırıldı.
 
 ## 1.1.1

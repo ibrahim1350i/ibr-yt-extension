@@ -622,9 +622,65 @@
   }
 
   // ===== TIKTOK PAGE =====
+  function addTikTokLikeButton() {
+    const likeSelector = [
+      '[data-e2e="feed-like"]',
+      '[data-e2e="video-player-like"]',
+      '[data-e2e="like-icon"]',
+      '[data-e2e="browse-like-icon"]',
+      'button[aria-label*="Like" i]',
+      'button[aria-label*="Beğen" i]'
+    ].join(", ");
+    if (document.querySelector("[data-ibrdl-tiktok-like-action]")) return true;
+
+    for (const likeTarget of document.querySelectorAll(likeSelector)) {
+      if (likeTarget.closest(`.${BTN_CLASS_BASE}`)) continue;
+
+      const likeControl = likeTarget.closest('button, [role="button"]') || likeTarget;
+      const actionSlot = likeTarget.closest('[class*="DivActionItem"], [class*="ActionItem"], [class*="action-item"]') || likeControl;
+      let column = null;
+      let likeItem = null;
+      let ancestor = actionSlot.parentElement;
+
+      // TikTok'un aksiyon kolonunu, beğenme düğmesinin çevresindeki gerçek
+      // kontrol öğelerinden bul. Sınıf adı değişse bile yerleşim ve kontrol
+      // sayısı bu kolonu ayırt etmeye devam eder.
+      for (let depth = 0; ancestor && depth < 6; depth++, ancestor = ancestor.parentElement) {
+        const rect = ancestor.getBoundingClientRect();
+        const controls = ancestor.querySelectorAll('button, [role="button"]');
+        const verticalLayout = getComputedStyle(ancestor).flexDirection === "column";
+        if (rect.width >= 35 && rect.width <= 150 && rect.height >= 150 && controls.length >= 3 && verticalLayout) {
+          column = ancestor;
+          likeItem = actionSlot;
+          while (likeItem.parentElement && likeItem.parentElement !== column) likeItem = likeItem.parentElement;
+          break;
+        }
+      }
+      if (!column || !likeItem || likeItem.parentElement !== column) continue;
+
+      const btn = buildButton(() => {
+        const currentUrl = isTikTokVideoUrl(window.location.href)
+          ? window.location.href
+          : (findTikTokVideoUrl() || window.location.href);
+        return normalizeDownloadUrl(currentUrl);
+      }, "shorts");
+      btn.className = `${BTN_CLASS_BASE} ibrdl-btn--tiktok-feed`;
+      btn.title = "Videoyu İndir";
+      btn.setAttribute("aria-label", "Videoyu İndir");
+      btn.setAttribute("data-ibrdl-tiktok", "1");
+      btn.setAttribute("data-ibrdl-tiktok-like-action", "1");
+
+      // Beğen düğmesinin hemen önüne ekle; avatar ve diğer aksiyonların sırası korunur.
+      column.insertBefore(btn, likeItem);
+      return true;
+    }
+    return false;
+  }
+
   function addTikTokButton() {
     if (!window.location.href.includes("tiktok.com")) return;
     const isProfileGridPage = /^\/@[^/]+\/?$/.test(window.location.pathname);
+    const hasSemanticLikeButton = addTikTokLikeButton();
 
     // A) DİKEY FEED BARI (Fotoğraf 1: Avatarın üstünde, dikey aksiyon barının en tepesinde)
     const allSvgs = document.querySelectorAll("svg");
@@ -670,7 +726,7 @@
     }
 
     // 1) Dikey Feed Barlarına Ekle (Fotoğraf 1 ile birebir: Barın en tepesinde, avatarın üstünde tek buton)
-    for (const bar of feedBars) {
+    for (const bar of hasSemanticLikeButton ? [] : feedBars) {
       if (bar.querySelector("[data-ibrdl-tiktok]")) continue;
 
       const btn = document.createElement("button");
@@ -728,7 +784,7 @@
     }
 
     // 2) Yatay Detay Modal Barlarına Ekle (Kaydet butonunun hemen sağına)
-    for (const bar of modalBars) {
+    for (const bar of hasSemanticLikeButton ? [] : modalBars) {
       if (bar.querySelector("[data-ibrdl-tiktok]")) continue;
 
       const children = Array.from(bar.children).filter(c => 
